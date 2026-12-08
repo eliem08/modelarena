@@ -114,9 +114,18 @@ modelarena discover --labs meta-llama,mistralai,Qwen,google --since 2026-11-01 -
 - `discover` checks the public Hugging Face models API for new language models from the labs you follow that
   are not on the feed yet. It takes a few seconds even for several labs, so it suits a daily scheduled job.
 - A model whose card publishes benchmark results goes straight onto the feed with `--add-scored`, sourced to its
-  model page.
-- Most big labs publish their numbers in a blog post or paper instead of the card. Those come back with a
-  ready-to-run `launch-add` line, with lab, date and source filled in, so a person only types the scores.
+  model page. That covers the card's `model-index` block and, when there is none, the comparison tables in the
+  card itself.
+  - The model's column or row is found by name: every word of the table's name must be in the model id, and a
+    table where two columns fit equally is skipped.
+  - Only rows naming a known benchmark are read. Tables under a "Base Model" heading are skipped for chat and
+    instruct releases.
+  - A benchmark with two different numbers in the same card is left out rather than guessed.
+  - On real cards it read 27 scores for Qwen3-235B-A22B-Instruct-2507, 19 for DeepSeek-V3 (chat tables only),
+    18 for Mistral-Small-3.1-24B-Instruct and 7 for phi-4. Each one checked against the card matched.
+  - Tables written in HTML, and scores shown only as an image (as on the Qwen4 cards), are not read.
+- Labs that publish only in a blog post or paper come back with a ready-to-run `launch-add` line, with lab, date
+  and source filled in, so a person only types the scores.
 - Models outside Hugging Face (closed APIs) still need `launch-add` by hand.
 
 ## Roadmap
